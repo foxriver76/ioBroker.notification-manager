@@ -1,5 +1,7 @@
 import * as utils from '@iobroker/adapter-core';
 import fs from 'node:fs';
+import { HostQueue } from './lib/hostQueue';
+import { getMessageKeys, removeDisabledInstances, removeMessages } from './lib/instances';
 
 interface GetNotificationsResponse {
     result: NotificationsObject;
@@ -56,7 +58,7 @@ interface NotificationInstanceMessage {
 
 interface SendNotificationsOptions {
     /** hostname system.host.xy */
-    host: string;
+    host: HostId;
     /** the received notifications from controller */
     notifications: NotificationsObject;
 }
@@ -80,6 +82,11 @@ interface CategoryActiveCheckOptions {
 interface CacheCheckOptions extends CategoryActiveCheckOptions {
     /** The notification category */
     category: NotificationCategory;
+}
+
+interface ClearSentOptions extends CategoryActiveCheckOptions {
+    /** hostname system.host.xy */
+    host: HostId;
 }
 
 interface ResponsibleInstances {
@@ -124,6 +131,20 @@ class NotificationManager extends utils.Adapter {
     private readonly USER_SCOPE = 'user';
     /** Delete cache of already sent notifications after 30 days */
     private readonly CACHE_DELETION_TIME = 30 * 86_400_000;
+    /** Collect notifications for this time, to send those registered in quick succession only once */
+    private readonly COLLECT_TIME = 3_000;
+    /** Timeout to wait for response by a host */
+    private readonly HOST_TIMEOUT = 10_000;
+    /** Handles one host after another */
+    private readonly queue = new HostQueue<HostId, ioBroker.Timeout | undefined>({
+        collectTime: this.COLLECT_TIME,
+        handle: host => this.handleNotifications(host),
+        onError: (host, e) => this.log.warn(`Could not handle notifications of "${host}": ${e.message}`),
+        setTimer: (callback, ms) => this.setTimeout(callback, ms),
+        clearTimer: timer => this.clearTimeout(timer),
+    });
+    /** Keys of messages which are sent but not cleared yet, by host, scope and category */
+    private readonly sentMessages = new Map<string, Set<string>>();
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
@@ -244,13 +265,29 @@ class NotificationManager extends utils.Adapter {
             endkey: 'system.adapter.\u9999',
         });
 
+        const instancesRes = await this.getObjectViewAsync('system', 'instance', {
+            startkey: 'system.adapter.',
+            endkey: 'system.adapter.\u9999',
+        });
+
+        const instanceIds = instancesRes.rows.map(row => row.id.substring('system.adapter.'.length));
+        /** The instances of the adapter which provides the scope */
+        const scopeInstances: Record<string, string[]> = {};
+
         for (const entry of res.rows) {
             if (entry.value.notifications) {
                 notifications.push(...entry.value.notifications);
+
+                const adapterName = entry.id.substring('system.adapter.'.length);
+                const instances = instanceIds.filter(id => id.substring(0, id.lastIndexOf('.')) === adapterName);
+
+                for (const { scope } of entry.value.notifications) {
+                    scopeInstances[scope] = instances;
+                }
             }
         }
 
-        this.sendTo(obj.from, obj.command, { notifications }, obj.callback);
+        this.sendTo(obj.from, obj.command, { notifications, scopeInstances }, obj.callback);
     }
 
     /**
@@ -259,7 +296,10 @@ class NotificationManager extends utils.Adapter {
     private async onReady(): Promise<void> {
         this.log.info('Starting notification manager ...');
         await this.subscribeForeignStatesAsync('system.host.*.notifications.*');
-        await this.handleNotifications();
+
+        for (const host of await this.getAllHosts()) {
+            this.queue.add(host);
+        }
     }
 
     /**
@@ -268,7 +308,11 @@ class NotificationManager extends utils.Adapter {
      * @param callback callback which has to be called after unload handling has finished
      */
     private onUnload(callback: () => void): void {
-        callback();
+        try {
+            this.queue.stop();
+        } finally {
+            callback();
+        }
     }
 
     /**
@@ -277,10 +321,10 @@ class NotificationManager extends utils.Adapter {
      * @param id id of the changed state
      * @param _state the ioBroker state that has changed
      */
-    private async onStateChange(id: string, _state: ioBroker.State | null | undefined): Promise<void> {
+    private onStateChange(id: string, _state: ioBroker.State | null | undefined): void {
         const hostId = this.extractHostFromId(id);
         this.log.debug(`Notification update on "${hostId}" detected`);
-        await this.handleNotifications([hostId]);
+        this.queue.add(hostId);
     }
 
     /**
@@ -298,23 +342,58 @@ class NotificationManager extends utils.Adapter {
     /**
      * Checks for existing notifications and handles them according to the configuration
      *
-     * @param hosts names of the hosts to handle notifications for, if omitted all hosts are used
+     * @param host name of the host to handle notifications for
      */
-    private async handleNotifications(hosts?: HostId[]): Promise<void> {
-        hosts = hosts || (await this.getAllHosts());
+    private async handleNotifications(host: HostId): Promise<void> {
+        const notifications = await this.requestNotifications(host);
+        await this.sendNotifications({ host, notifications });
+    }
 
-        for (const host of hosts) {
-            this.log.debug(`Request notifications from "${host}"`);
+    /**
+     * Request the current notifications of a host
+     *
+     * @param host name of the host
+     */
+    private async requestNotifications(host: HostId): Promise<NotificationsObject> {
+        this.log.debug(`Request notifications from "${host}"`);
 
-            const { result: notifications } = (await this.sendToHostAsync(
-                host,
-                'getNotifications',
-                {},
-            )) as unknown as GetNotificationsResponse;
+        const { result: notifications } = (await this.requestHost(
+            host,
+            'getNotifications',
+            {},
+        )) as unknown as GetNotificationsResponse;
 
-            this.log.debug(`Received notifications from "${host}": ${JSON.stringify(notifications)}`);
+        this.log.debug(`Received notifications from "${host}": ${JSON.stringify(notifications)}`);
 
-            await this.sendNotifications({ host, notifications });
+        return notifications;
+    }
+
+    /**
+     * Send a command to a host and wait for the response, rejects if the host does not respond in time.
+     * As the hosts are handled one after another, a host which is offline would block all others otherwise.
+     *
+     * @param host name of the host
+     * @param command the command to execute
+     * @param message the parameters of the command
+     */
+    private async requestHost(
+        host: string,
+        command: string,
+        message: Record<string, unknown>,
+    ): Promise<ioBroker.Message | undefined> {
+        let timer: ioBroker.Timeout | undefined;
+
+        const timeout = new Promise<never>((_resolve, reject) => {
+            timer = this.setTimeout(
+                () => reject(new Error(`No response to "${command}" within ${this.HOST_TIMEOUT} ms`)),
+                this.HOST_TIMEOUT,
+            );
+        });
+
+        try {
+            return await Promise.race([this.sendToHostAsync(host, command, message), timeout]);
+        } finally {
+            this.clearTimeout(timer);
         }
     }
 
@@ -359,7 +438,7 @@ class NotificationManager extends utils.Adapter {
         const { notifications, host } = options;
 
         for (const [scopeId, scope] of Object.entries(notifications)) {
-            for (const [categoryId, category] of Object.entries(scope.categories)) {
+            for (const [categoryId, registeredCategory] of Object.entries(scope.categories)) {
                 const isActive = this.isCategoryActive({ scopeId, categoryId });
 
                 if (!isActive) {
@@ -372,12 +451,36 @@ class NotificationManager extends utils.Adapter {
                 if (isSuppressed) {
                     this.log.debug(`Suppress notification "${scopeId}.${categoryId}"`);
 
-                    await this.sendToHostAsync(host, 'clearNotifications', {
+                    await this.requestHost(host, 'clearNotifications', {
                         scope: scopeId,
                         category: categoryId,
                     });
 
                     continue;
+                }
+
+                const selectedInstances = removeDisabledInstances(
+                    registeredCategory.instances,
+                    this.getDisabledInstances({ scopeId, categoryId }),
+                );
+
+                if (!Object.keys(selectedInstances).length) {
+                    this.log.debug(
+                        `Skip notification "${scopeId}.${categoryId}" because user deselected all affected instances`,
+                    );
+                    continue;
+                }
+
+                const sentKey = JSON.stringify([host, scopeId, categoryId]);
+                const category: NotificationCategory = {
+                    ...registeredCategory,
+                    instances: removeMessages(selectedInstances, this.sentMessages.get(sentKey) ?? new Set()),
+                };
+
+                if (!Object.keys(category.instances).length) {
+                    // everything is sent, but clearing has failed the last time
+                    await this.clearSentNotifications({ host, scopeId, categoryId });
+                    return;
                 }
 
                 const isCached = await this.isNotificationCached({ scopeId, categoryId, category });
@@ -430,10 +533,14 @@ class NotificationManager extends utils.Adapter {
                             const hasContextData = this.hasContextData(category);
 
                             if (!hasContextData || deleteWithContextData) {
-                                await this.sendToHostAsync(host, 'clearNotifications', {
-                                    scope: scopeId,
-                                    category: categoryId,
-                                });
+                                this.sentMessages.set(
+                                    sentKey,
+                                    new Set([
+                                        ...(this.sentMessages.get(sentKey) ?? []),
+                                        ...getMessageKeys(category.instances),
+                                    ]),
+                                );
+                                await this.clearSentNotifications({ host, scopeId, categoryId });
                                 return;
                             }
 
@@ -456,6 +563,47 @@ class NotificationManager extends utils.Adapter {
                 }
             }
         }
+    }
+
+    /**
+     * Clear the notifications of a category which have been sent.
+     * If further ones were registered while sending, nothing is cleared until these are sent too.
+     *
+     * @param options host, scope and category of the sent notifications
+     */
+    private async clearSentNotifications(options: ClearSentOptions): Promise<void> {
+        const { host, scopeId, categoryId } = options;
+        const sentKey = JSON.stringify([host, scopeId, categoryId]);
+
+        const notifications = await this.requestNotifications(host);
+        const registeredInstances = notifications[scopeId]?.categories[categoryId]?.instances ?? {};
+        const disabledInstances = this.getDisabledInstances({ scopeId, categoryId });
+        const selectedInstances = removeDisabledInstances(registeredInstances, disabledInstances);
+        const unsentInstances = removeMessages(selectedInstances, this.sentMessages.get(sentKey) ?? new Set());
+
+        if (Object.keys(unsentInstances).length) {
+            this.log.debug(`Further notifications for "${scopeId}.${categoryId}" were registered while sending`);
+            this.queue.add(host);
+            return;
+        }
+
+        if (disabledInstances.length) {
+            // notifications of deselected instances have not been sent, so these have to stay
+            for (const instance of Object.keys(selectedInstances)) {
+                await this.requestHost(host, 'clearNotifications', {
+                    scope: scopeId,
+                    category: categoryId,
+                    instance,
+                });
+            }
+        } else {
+            await this.requestHost(host, 'clearNotifications', {
+                scope: scopeId,
+                category: categoryId,
+            });
+        }
+
+        this.sentMessages.delete(sentKey);
     }
 
     /**
@@ -558,6 +706,17 @@ class NotificationManager extends utils.Adapter {
     private isCategorySuppressed(options: CategoryActiveCheckOptions): boolean {
         const { scopeId, categoryId } = options;
         return !!this.config.categories[scopeId]?.[categoryId]?.suppress;
+    }
+
+    /**
+     * Get the instances whose notifications should not be sent for this category
+     *
+     * @param options scope and category information
+     */
+    private getDisabledInstances(options: CategoryActiveCheckOptions): string[] {
+        const { scopeId, categoryId } = options;
+
+        return this.config.categories[scopeId]?.[categoryId]?.disabledInstances ?? [];
     }
 
     /**

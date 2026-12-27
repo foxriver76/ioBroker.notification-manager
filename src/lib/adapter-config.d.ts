@@ -15,6 +15,8 @@ interface CategoryConfiguration extends ConfiguredAdapters {
     suppress: boolean;
     /** If the adapter should delete the notification even if context data is available */
     deleteWithContextData: boolean;
+    /** Do not send notifications registered by these instances, e.g. `admin.1` */
+    disabledInstances?: string[];
 }
 
 type FallbackConfiguration = {

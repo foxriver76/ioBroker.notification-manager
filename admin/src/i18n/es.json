@@ -10,6 +10,7 @@
   "notification-manager adapter settings": "Ajustes del adaptador para notification-manager",
   "secondAdapter": "Segundo adaptador",
   "selectAdapterInstance": "Seleccionar instancia",
+  "sendNotificationsOfInstances": "Enviar notificaciones procedentes de estas instancias:",
   "severity": "Gravedad",
   "suppressCategory": "Suprimir los mensajes de esta categoría",
   "testMessage": "Enviar mensaje de prueba"

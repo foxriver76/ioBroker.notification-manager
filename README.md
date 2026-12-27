@@ -41,6 +41,12 @@ to display specific actions for the user in the Admin GUI. By default, the `noti
 __NOT__ delete them, so that these stay present for later user interactions. However, if you decide that you don't need such interactions
 fort certain `category` you can disable them via the checkbox.
 
+If an adapter which provides a `category` has multiple instances, e.g. `admin.0` and `admin.1`, you can select for each of its categories
+which instances should be considered. By default, the notifications of all instances are sent. Notifications of deselected instances
+are neither sent nor cleared, so these stay visible in the Admin GUI.
+
+Notifications are collected for 3 seconds before they are sent. Thus, notifications registered in quick succession arrive in one message.
+
 ### Registering user-centric notifications
 As a user you at best know, when you want to be notified about specific situations in your system. 
 Thus, the `notification-manager` provides you with an interface to register your own notifications inside
@@ -111,6 +117,10 @@ if the messaging adapter was able to deliver the notification, else it should re
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (martinschm) notifications registered in quick succession are no longer sent multiple times
+* (martinschm) added selection of the instances whose notifications are sent, if an adapter has multiple instances
+
 ### 1.3.0 (2024-10-10)
 * (@foxriver76) by default we do not delete notifications with `contextData`
 * (@foxriver76) added checkbox to also delete notifications with `contextData` for specific categories

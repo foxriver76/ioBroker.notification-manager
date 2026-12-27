@@ -10,6 +10,7 @@
   "notification-manager adapter settings": "notification-manager的适配器设置",
   "secondAdapter": "第二个适配器",
   "selectAdapterInstance": "选择实例",
+  "sendNotificationsOfInstances": "发送来自以下实例的通知：",
   "severity": "严重程度",
   "suppressCategory": "抑制该类别的信息",
   "testMessage": "发送测试消息"
