@@ -6,6 +6,8 @@ process.env.TS_NODE_IGNORE_WARNINGS = 'TRUE';
 process.env.TS_NODE_PROJECT = 'tsconfig.json';
 // Make ts-node respect the "include" key in tsconfig.json
 process.env.TS_NODE_FILES = 'TRUE';
+// Newer Node.js versions strip the types before ts-node gets the file, the types are checked by `npm run check`
+process.env.TS_NODE_TRANSPILE_ONLY = 'TRUE';
 
 // Don't silently swallow unhandled rejections
 process.on('unhandledRejection', (e) => {

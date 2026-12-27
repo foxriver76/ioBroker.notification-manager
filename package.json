@@ -63,6 +63,7 @@
     "ts-node": "^10.9.1",
     "typescript": "~5.5.4"
   },
+  "type": "commonjs",
   "main": "build/main.js",
   "files": [
     "admin{,/!(src)/**}/!(tsconfig|tsconfig.*).{json,json5}",

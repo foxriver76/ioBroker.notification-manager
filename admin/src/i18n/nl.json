@@ -10,6 +10,7 @@
   "notification-manager adapter settings": "Adapterinstellingen voor notification-manager",
   "secondAdapter": "Tweede adapter",
   "selectAdapterInstance": "Selecteer instantie",
+  "sendNotificationsOfInstances": "Meldingen verzenden die van deze instanties komen:",
   "severity": "Ernst",
   "suppressCategory": "Berichten voor deze categorie onderdrukken",
   "testMessage": "Stuur een testbericht"

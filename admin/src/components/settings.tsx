@@ -146,9 +146,20 @@ interface SettingsState {
     selectedTab: string;
     /** all instances that can be used to handle notifications */
     supportedAdapterInstances: string[];
+    /** instances of the adapter which provides the scope, by scope id */
+    scopeInstances: Record<string, string[]>;
 }
 
 const PRIMARY_COLOR = '#3399cc';
+
+/**
+ * Check if a category has an own adapter or deselected instances, else the entry is not needed
+ *
+ * @param config the configuration of the category
+ */
+function hasCategorySettings(config: ConfiguredCategories[string][string]): boolean {
+    return !!config.firstAdapter || !!config.secondAdapter || !!config.disabledInstances?.length;
+}
 
 class Settings extends React.Component<SettingsProps, SettingsState> {
     /** Map severity to icon and color */
@@ -172,7 +183,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
 
     constructor(props: SettingsProps) {
         super(props);
-        this.state = { cardOpen: {}, supportedAdapterInstances: [], selectedTab: '0' };
+        this.state = { cardOpen: {}, supportedAdapterInstances: [], scopeInstances: {}, selectedTab: '0' };
     }
 
     /**
@@ -336,7 +347,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
         if (!active) {
             categories[scope][category].active = false;
         } else {
-            if (!categories[scope][category].firstAdapter && !categories[scope][category].secondAdapter) {
+            if (!hasCategorySettings(categories[scope][category])) {
                 delete categories[scope][category];
             } else {
                 categories[scope][category].active = true;
@@ -373,7 +384,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
 
         categories[scope][category][adapterOrder] = value;
 
-        if (!categories[scope][category].firstAdapter && !categories[scope][category].secondAdapter) {
+        if (!hasCategorySettings(categories[scope][category])) {
             delete categories[scope][category];
         }
 
@@ -502,6 +513,59 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
                 }
                 label={I18n.t('suppressCategory')}
             />
+        );
+    }
+
+    /**
+     * Render a checkbox for every instance which can register notifications of this category, if there are multiple
+     *
+     * @param options scope and category information
+     */
+    private renderInstanceCheckboxes(options: ScopeWithCategory): React.ReactNode {
+        const { category, scope } = options;
+        const instances = this.state.scopeInstances[scope] ?? [];
+
+        if (
+            instances.length < 2 ||
+            !this.isCategoryActive({ scope, category }) ||
+            this.isCategorySuppressed({ scope, category })
+        ) {
+            return null;
+        }
+
+        const disabledInstances = this.props.native.categories[scope]?.[category]?.disabledInstances ?? [];
+
+        return (
+            <div>
+                {I18n.t('sendNotificationsOfInstances')}
+                <br />
+                {instances.map(instance => (
+                    <FormControlLabel
+                        key={instance}
+                        className={this.props.classes.controlElement}
+                        style={{ marginRight: 32 }}
+                        control={
+                            <Checkbox
+                                checked={!disabledInstances.includes(instance)}
+                                onChange={(_event, checked) =>
+                                    this.props.onChange(
+                                        'categories',
+                                        this.preprocessAttributes({
+                                            scope,
+                                            category,
+                                            disabledInstances: checked
+                                                ? disabledInstances.filter(id => id !== instance)
+                                                : [...disabledInstances, instance],
+                                        }),
+                                    )
+                                }
+                                color="primary"
+                            />
+                        }
+                        label={instance}
+                    />
+                ))}
+            </div>
         );
     }
 
@@ -659,6 +723,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
                                         scope: scopeId,
                                         category: category.category,
                                     })}
+                                    {this.renderInstanceCheckboxes({ scope: scopeId, category: category.category })}
                                     {this.renderCategoryAdapterSelects({ scope: scopeId, category: category.category })}
                                 </Container>
                                 <div style={{ flex: 1, display: 'flex' }}> {this.renderIcon(category.severity)}</div>
@@ -861,7 +926,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
         await this.conn.waitForFirstConnection();
 
         try {
-            const { notifications: notificationsConfig } = await this.conn.sendTo(
+            const { notifications: notificationsConfig, scopeInstances = {} } = await this.conn.sendTo(
                 this.props.namespace,
                 'getCategories',
             );
@@ -870,7 +935,7 @@ class Settings extends React.Component<SettingsProps, SettingsState> {
                 'getSupportedMessengers',
             );
 
-            this.setState({ notificationsConfig, supportedAdapterInstances });
+            this.setState({ notificationsConfig, scopeInstances, supportedAdapterInstances });
         } catch (e: any) {
             console.error(`Backend communication failed: ${e.message}`);
         }

@@ -10,6 +10,7 @@
   "notification-manager adapter settings": "Налаштування адаптера для notification-manager",
   "secondAdapter": "Другий адаптер",
   "selectAdapterInstance": "Виберіть екземпляр",
+  "sendNotificationsOfInstances": "Надсилати сповіщення, що надходять від цих екземплярів:",
   "severity": "Суворість",
   "suppressCategory": "Заборонити повідомлення для цієї категорії",
   "testMessage": "Надіслати тестове повідомлення"
