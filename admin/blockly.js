@@ -24,7 +24,7 @@ Blockly.Words['notification-manager'] = {
     pt: 'Gerenciador de notificações',
     nl: 'Meldingsbeheerder',
     fr: 'Gestionnaire de notifications',
-    it: 'Responsabile delle notifiche',
+    it: 'Gestore delle notifiche',
     es: 'Administrador de notificaciones',
     pl: 'Menedżer powiadomień',
     uk: 'Менеджер сповіщень',
@@ -32,7 +32,7 @@ Blockly.Words['notification-manager'] = {
 };
 Blockly.Words['notification-manager_message'] = {
     en: 'Message text',
-    de: 'Mitteilungstext',
+    de: 'Nachrichtentext',
     ru: 'Текст сообщения',
     pt: 'Texto da mensagem',
     nl: 'Berichttekst',
@@ -41,7 +41,7 @@ Blockly.Words['notification-manager_message'] = {
     es: 'Texto del mensaje',
     pl: 'Tekst wiadomości',
     uk: 'Текст повідомлення',
-    'zh-cn': '信件文本',
+    'zh-cn': '消息文本',
 };
 Blockly.Words['notification-manager_category'] = {
     en: 'Category',
@@ -53,7 +53,7 @@ Blockly.Words['notification-manager_category'] = {
     it: 'Categoria',
     es: 'Categoría',
     pl: 'Kategoria',
-    uk: 'Категорії',
+    uk: 'Категорія',
     'zh-cn': '类别',
 };
 Blockly.Words['notification-manager_anyInstance'] = {
@@ -66,8 +66,8 @@ Blockly.Words['notification-manager_anyInstance'] = {
     it: 'Tutte le istanze',
     es: 'Todas las instancias',
     pl: 'Wszystkie instancje',
-    uk: 'Всі екземпляри',
-    'zh-cn': '所有案件',
+    uk: 'Усі екземпляри',
+    'zh-cn': '所有实例',
 };
 Blockly.Words['notification-manager_informal'] = {
     en: 'Informal',
@@ -75,37 +75,37 @@ Blockly.Words['notification-manager_informal'] = {
     ru: 'Неформальное',
     pt: 'Informal',
     nl: 'Informeel',
-    fr: 'Séance informelle',
-    it: 'Informazioni',
-    es: 'Consultas oficiosas',
+    fr: 'Informel',
+    it: 'Informale',
+    es: 'Informal',
     pl: 'Nieformalne',
-    uk: 'Неформатний',
+    uk: 'Неформальне',
     'zh-cn': '非正式',
 };
 Blockly.Words['notification-manager_info'] = {
     en: 'Important',
     de: 'Wichtig',
-    ru: 'Важное значение',
+    ru: 'Важное',
     pt: 'Importante',
     nl: 'Belangrijk',
     fr: 'Important',
     it: 'Importante',
     es: 'Importante',
     pl: 'Ważne',
-    uk: 'Головна',
+    uk: 'Важливе',
     'zh-cn': '重要',
 };
 Blockly.Words['notification-manager_alert'] = {
     en: 'Alarming',
     de: 'Alarmierend',
-    ru: 'Оружие',
-    pt: 'Alarme',
-    nl: 'Alarmering',
-    fr: 'Alarme',
-    it: 'Allarme',
-    es: 'Alarma',
-    pl: 'Alarm',
-    uk: 'Розведення',
+    ru: 'Тревожное',
+    pt: 'Alarmante',
+    nl: 'Alarmerend',
+    fr: 'Alarmant',
+    it: 'Allarmante',
+    es: 'Alarmante',
+    pl: 'Alarmujące',
+    uk: 'Тривожне',
     'zh-cn': '警报',
 };
 Blockly.Words['notification-manager_help'] = {

@@ -4,17 +4,17 @@
     "version": "1.3.0",
     "news": {
       "1.3.0": {
-        "en": "by default we do not delete notifications with `contextData`\nadded checkbox to also delete notifications with `contextData` for specific categories",
-        "de": "standardmäßig löschen wir keine Benachrichtigungen mit `context Daten\nhinzugefügt Checkbox, um auch Benachrichtigungen mit `context löschen Daten` für bestimmte Kategorien",
-        "ru": "по умолчанию мы не удаляем уведомления с \"контекстом\" Данные\nдобавленный флажок для удаления уведомлений с \"контекстом\" Данные для конкретных категорий",
-        "pt": "por padrão não eliminamos notificações com `context Dados\nadicionado caixa de seleção para também excluir notificações com `context Dados para categorias específicas",
-        "nl": "standaard verwijderen we geen meldingen met  Gegevens\ntoegevoegd aan selectievakje om ook meldingen te verwijderen met de context Gegevens voor specifieke categorieën",
-        "fr": "par défaut, nous ne supprimons pas les notifications avec `context Données»\ncase à cocher ajoutée pour supprimer également les notifications avec `context Données pour des catégories spécifiques",
-        "it": "per impostazione predefinita non cancelliamo le notifiche con `context Dati\ncasella di controllo aggiunto per eliminare anche le notifiche con `context Dati per categorie specifiche",
-        "es": "por defecto no eliminamos notificaciones con `contexto Datos\ncasilla de verificación agregada para eliminar también notificaciones con `contexto Datos relativos a categorías específicas",
-        "pl": "domyślnie nie usuwamy powiadomień z 'kontekstem Data \"\ndodano pole wyboru, aby również usunąć powiadomienia z 'kontekstem Dane \"dla konkretnych kategorii",
-        "uk": "за замовчуванням ми не видаляти повідомлення з `context Дані\nдодано прапорець, щоб також видалити повідомлення з `context Дані для окремих категорій",
-        "zh-cn": "默认情况下,我们不删除带有“文本”的通知 数据`\n添加复选框以删除带有“ 文本” 的通知 特定类别的数据`"
+        "en": "By default, notifications with `contextData` are no longer deleted\nAdded a checkbox to also delete notifications with `contextData` for specific categories",
+        "de": "Benachrichtigungen mit `contextData` werden standardmäßig nicht mehr gelöscht\nKontrollkästchen hinzugefügt, um Benachrichtigungen mit `contextData` für bestimmte Kategorien trotzdem zu löschen",
+        "ru": "По умолчанию уведомления с `contextData` больше не удаляются\nДобавлен флажок, чтобы для отдельных категорий удалять и уведомления с `contextData`",
+        "pt": "Por padrão, as notificações com `contextData` não são mais excluídas\nAdicionada uma caixa de seleção para excluir também as notificações com `contextData` em categorias específicas",
+        "nl": "Meldingen met `contextData` worden standaard niet meer verwijderd\nSelectievakje toegevoegd om meldingen met `contextData` voor bepaalde categorieën toch te verwijderen",
+        "fr": "Par défaut, les notifications avec `contextData` ne sont plus supprimées\nAjout d'une case à cocher pour supprimer aussi les notifications avec `contextData` pour certaines catégories",
+        "it": "Per impostazione predefinita le notifiche con `contextData` non vengono più eliminate\nAggiunta una casella di controllo per eliminare anche le notifiche con `contextData` per categorie specifiche",
+        "es": "De forma predeterminada, las notificaciones con `contextData` ya no se eliminan\nSe añadió una casilla para eliminar también las notificaciones con `contextData` en categorías específicas",
+        "pl": "Domyślnie powiadomienia z `contextData` nie są już usuwane\nDodano pole wyboru, aby dla wybranych kategorii usuwać także powiadomienia z `contextData`",
+        "uk": "За замовчуванням сповіщення з `contextData` більше не видаляються\nДодано прапорець, щоб для окремих категорій видаляти й сповіщення з `contextData`",
+        "zh-cn": "默认情况下不再删除带有 `contextData` 的通知\n新增复选框，可为特定类别同时删除带有 `contextData` 的通知"
       },
       "1.2.1": {
         "en": "fixed issue if host name contains `.`",
@@ -103,7 +103,7 @@
       "pt": "Gerenciador de notificações",
       "nl": "Meldingsbeheerder",
       "fr": "Gestionnaire de notifications",
-      "it": "Responsabile delle notifiche",
+      "it": "Gestore delle notifiche",
       "es": "Administrador de notificaciones",
       "pl": "Menedżer powiadomień",
       "uk": "Менеджер сповіщень",
@@ -111,16 +111,16 @@
     },
     "desc": {
       "en": "Manage ioBroker notifications, e.g. by sending them as messages",
-      "de": "Verwalten Sie ioBroker-Benachrichtigungen, z. indem Sie sie als Nachrichten versenden",
-      "ru": "Управление уведомлениями ioBroker, например. отправив их в виде сообщений",
-      "pt": "Gerenciar notificações do ioBroker, por exemplo enviando-os como mensagens",
-      "nl": "Beheer ioBroker-meldingen, b.v. door ze als berichten te verzenden",
-      "fr": "Gérer les notifications ioBroker, par ex. en les envoyant sous forme de messages",
-      "it": "Gestisci le notifiche ioBroker, ad es. inviandoli come messaggi",
-      "es": "Administre las notificaciones de ioBroker, p. enviándolos como mensajes",
-      "pl": "Zarządzaj powiadomieniami ioBroker, np. wysyłając je jako wiadomości",
-      "uk": "Керуйте сповіщеннями ioBroker, напр. надсилаючи їх як повідомлення",
-      "zh-cn": "管理 ioBroker 通知，例如通过将它们作为消息发送"
+      "de": "ioBroker-Benachrichtigungen verwalten, z. B. als Nachrichten versenden",
+      "ru": "Управление уведомлениями ioBroker, например, их отправка в виде сообщений",
+      "pt": "Gerencia as notificações do ioBroker, por exemplo, enviando-as como mensagens",
+      "nl": "ioBroker-meldingen beheren, bijv. door ze als berichten te versturen",
+      "fr": "Gère les notifications d'ioBroker, par ex. en les envoyant sous forme de messages",
+      "it": "Gestisce le notifiche di ioBroker, ad es. inviandole come messaggi",
+      "es": "Gestiona las notificaciones de ioBroker, p. ej. enviándolas como mensajes",
+      "pl": "Zarządza powiadomieniami ioBroker, np. wysyłając je jako wiadomości",
+      "uk": "Керування сповіщеннями ioBroker, наприклад, їх надсилання як повідомлень",
+      "zh-cn": "管理 ioBroker 通知，例如将其作为消息发送"
     },
     "authors": [
       "foxriver76 <moritz.heusinger@gmail.com>"

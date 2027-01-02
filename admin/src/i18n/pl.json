@@ -1,16 +1,15 @@
 {
-  "The second adapter is used if the first adapter is not able to process the message.": "Drugi adapter używany jest w sytuacji, gdy pierwszy adapter nie jest w stanie przetworzyć wiadomości.",
+  "The second adapter is used if the first adapter is not able to process the message.": "Drugi adapter jest używany, jeśli pierwszy adapter nie może przetworzyć wiadomości.",
   "additionalSettings": "Dodatkowe ustawienia",
   "categoryActive": "Kategoria aktywna",
-  "deleteWithContextData": "Usuń także powiadomienia, gdy dostępne są dane kontekstowe do dalszej interakcji",
-  "fallbackSettings": "Ustawienia zastępcze",
+  "deleteWithContextData": "Usuwać po wysłaniu także powiadomienia z danymi kontekstowymi do dalszych interakcji",
+  "fallbackSettings": "Ustawienia zapasowe",
   "firstAdapter": "Pierwszy adapter",
   "mainSettings": "Ustawienia główne",
-  "notRunning": "Najpierw uruchom adapter!",
-  "notification-manager adapter settings": "Ustawienia adaptera dla notification-manager",
+  "notRunning": "Adapter nie jest uruchomiony. Najpierw uruchom adapter.",
   "secondAdapter": "Drugi adapter",
   "selectAdapterInstance": "Wybierz instancję",
-  "severity": "Powaga",
-  "suppressCategory": "Pomijanie wiadomości dla tej kategorii",
+  "severity": "Poziom zagrożenia",
+  "suppressCategory": "Pomijaj powiadomienia tej kategorii",
   "testMessage": "Wyślij wiadomość testową"
 }
