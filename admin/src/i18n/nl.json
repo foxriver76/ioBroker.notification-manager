@@ -2,14 +2,14 @@
   "The second adapter is used if the first adapter is not able to process the message.": "De tweede adapter wordt gebruikt als de eerste adapter het bericht niet kan verwerken.",
   "additionalSettings": "Aanvullende instellingen",
   "categoryActive": "Categorie actief",
-  "deleteWithContextData": "Verwijder ook meldingen wanneer contextuele gegevens beschikbaar zijn voor verdere interactie",
+  "deleteWithContextData": "Meldingen met contextgegevens voor verdere interacties na het verzenden ook verwijderen",
   "fallbackSettings": "Fallback-instellingen",
   "firstAdapter": "Eerste adapter",
-  "mainSettings": "Belangrijkste instellingen",
-  "notRunning": "Start eerst de adapter!",
+  "mainSettings": "Algemene instellingen",
+  "notRunning": "De adapter draait niet. Start eerst de adapter.",
   "secondAdapter": "Tweede adapter",
-  "selectAdapterInstance": "Selecteer instantie",
+  "selectAdapterInstance": "Instantie selecteren",
   "severity": "Ernst",
-  "suppressCategory": "Berichten voor deze categorie onderdrukken",
-  "testMessage": "Stuur een testbericht"
+  "suppressCategory": "Meldingen van deze categorie onderdrukken",
+  "testMessage": "Testbericht verzenden"
 }

@@ -1,15 +1,15 @@
 {
-  "The second adapter is used if the first adapter is not able to process the message.": "El segundo adaptador se utiliza si el primer adaptador no puede procesar el mensaje.",
-  "additionalSettings": "Ajustes adicionales",
+  "The second adapter is used if the first adapter is not able to process the message.": "El segundo adaptador se usa si el primer adaptador no puede procesar el mensaje.",
+  "additionalSettings": "Configuración adicional",
   "categoryActive": "Categoría activa",
-  "deleteWithContextData": "Elimine también las notificaciones cuando haya datos contextuales disponibles para una mayor interacción.",
-  "fallbackSettings": "Configuración alternativa",
+  "deleteWithContextData": "Eliminar también tras el envío las notificaciones con datos de contexto para otras interacciones",
+  "fallbackSettings": "Configuración de respaldo",
   "firstAdapter": "Primer adaptador",
-  "mainSettings": "Ajustes principales",
-  "notRunning": "Por favor, inicie el adaptador primero.",
+  "mainSettings": "Configuración principal",
+  "notRunning": "El adaptador no se está ejecutando. Inicie primero el adaptador.",
   "secondAdapter": "Segundo adaptador",
   "selectAdapterInstance": "Seleccionar instancia",
   "severity": "Gravedad",
-  "suppressCategory": "Suprimir los mensajes de esta categoría",
+  "suppressCategory": "Bloquear las notificaciones de esta categoría",
   "testMessage": "Enviar mensaje de prueba"
 }

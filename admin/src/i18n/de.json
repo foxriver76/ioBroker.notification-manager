@@ -1,15 +1,15 @@
 {
   "The second adapter is used if the first adapter is not able to process the message.": "Der zweite Adapter wird verwendet, wenn der erste Adapter die Nachricht nicht verarbeiten kann.",
-  "additionalSettings": "Erweiterte Einstellungen",
+  "additionalSettings": "Zusätzliche Einstellungen",
   "categoryActive": "Kategorie aktiv",
-  "deleteWithContextData": "Benachrichtigungen auch löschen, wenn Kontextdaten für weitere Interaktionen verfügbar sind",
+  "deleteWithContextData": "Benachrichtigungen mit Kontextdaten für weitere Interaktionen nach dem Senden ebenfalls löschen",
   "fallbackSettings": "Fallback-Einstellungen",
   "firstAdapter": "Erster Adapter",
-  "mainSettings": "Haupteinstellungen",
-  "notRunning": "Bitte starten Sie zuerst den Adapter!",
+  "mainSettings": "Allgemeine Einstellungen",
+  "notRunning": "Der Adapter läuft nicht. Bitte zuerst den Adapter starten.",
   "secondAdapter": "Zweiter Adapter",
   "selectAdapterInstance": "Instanz auswählen",
   "severity": "Schweregrad",
-  "suppressCategory": "Nachrichten für diese Kategorie unterdrücken",
+  "suppressCategory": "Benachrichtigungen dieser Kategorie unterdrücken",
   "testMessage": "Testnachricht senden"
 }
